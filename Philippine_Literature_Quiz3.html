@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Philippine Literature – Pre-Board Quiz 3</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      color: #222;
+      padding: 20px;
+    }
+
+    header {
+      background: #1a4f8a;
+      color: #fff;
+      text-align: center;
+      padding: 24px 16px 18px;
+      border-radius: 12px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    header p.dept { font-size: 0.82em; letter-spacing: 1px; opacity: 0.85; margin-bottom: 4px; }
+    header h1 { font-size: 1.35em; font-weight: 700; margin-bottom: 4px; }
+    header p.meta { font-size: 0.85em; opacity: 0.8; }
+
+    .instructions {
+      background: #fff8e1;
+      border-left: 4px solid #f6a800;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      font-size: 0.88em;
+      color: #555;
+    }
+
+    .scoreboard {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .score-box {
+      flex: 1;
+      min-width: 120px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .score-box .label { font-size: 0.75em; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+    .score-box .value { font-size: 1.8em; font-weight: 700; color: #1a4f8a; }
+    #correct-count { color: #27ae60; }
+    #wrong-count   { color: #e74c3c; }
+
+    .question-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      transition: box-shadow 0.2s;
+    }
+    .question-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+
+    .question-text {
+      font-size: 0.97em;
+      font-weight: 600;
+      color: #1a3a5c;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+    .question-num {
+      display: inline-block;
+      background: #1a4f8a;
+      color: #fff;
+      border-radius: 50%;
+      width: 28px; height: 28px;
+      line-height: 28px;
+      text-align: center;
+      font-size: 0.82em;
+      font-weight: 700;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 540px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option {
+      border: 2px solid #dde4ee;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 0.88em;
+      color: #333;
+      user-select: none;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      line-height: 1.4;
+    }
+    .option:hover { border-color: #1a4f8a; background: #eef3fb; }
+    .option.correct  { background: #d4f5e2; border-color: #27ae60; color: #145a32; font-weight: 600; }
+    .option.wrong    { background: #fde8e8; border-color: #e74c3c; color: #7b241c; }
+    .option.disabled { cursor: default; pointer-events: none; }
+    .option.correct.pulse { animation: pulse-green 0.4s ease; }
+    .option.wrong.shake   { animation: shake 0.4s ease; }
+
+    @keyframes pulse-green {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%       { transform: translateX(-6px); }
+      75%       { transform: translateX(6px); }
+    }
+
+    .explanation {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #eef6ff;
+      border-left: 4px solid #1a4f8a;
+      border-radius: 6px;
+      font-size: 0.84em;
+      color: #1a3a5c;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .hint {
+      font-size: 0.74em;
+      color: #aaa;
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      padding: 18px;
+      font-size: 0.8em;
+      color: #999;
+    }
+
+    .reset-btn {
+      display: block;
+      margin: 30px auto 0;
+      padding: 12px 32px;
+      background: #1a4f8a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .reset-btn:hover { background: #163e6e; }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="dept">Republic of the Philippines · Department of Education</p>
+  <h1>Pre-Board Examination — Philippine Literature</h1>
+  <p class="meta">MAJORSHIP &nbsp;|&nbsp; 05-10-2026 · Sunday · Part 2 &nbsp;|&nbsp; 40-Item Examination</p>
+</header>
+
+<div class="instructions">
+  📌 <strong>Instructions:</strong> Read each question carefully. <strong>Double-click</strong> an option to select your answer.
+  Correct answers turn <span style="color:#27ae60;font-weight:600;">green</span>;
+  wrong answers turn <span style="color:#e74c3c;font-weight:600;">red</span>.
+  An explanation appears after each answer.
+</div>
+
+<div class="scoreboard">
+  <div class="score-box">
+    <div class="label">Answered</div>
+    <div class="value" id="answered-count">0</div>
+  </div>
+  <div class="score-box">
+    <div class="label">Correct</div>
+    <div class="value" id="correct-count">0</div>
+  </div>
+  <div class="score-box">
+    <div class="label">Wrong</div>
+    <div class="value" id="wrong-count">0</div>
+  </div>
+  <div class="score-box">
+    <div class="label">Score</div>
+    <div class="value" id="score-pct">0%</div>
+  </div>
+</div>
+
+<div id="quiz-container"></div>
+
+<button class="reset-btn" onclick="resetQuiz()">🔄 Reset Quiz</button>
+
+<footer>Philippine Literature Pre-Board · Quiz 3 &nbsp;|&nbsp; For review purposes only.</footer>
+
+<script>
+// ─── Quiz Data ────────────────────────────────────────────────────────────────
+const questions = [
+  {
+    q: "In a community performance of Senakulo, the young actors realize that portraying sacrifice deepens their empathy for others. This illustrates literature's function as ______.",
+    options: ["A. Political propaganda","B. A moral formation tool","C. An entertainment medium","D. A religious and cultural ritual"],
+    answer: 1,
+    explanation: "Correct Answer: B. The Senakulo helps participants develop moral empathy through the act of portraying sacrifice, making it a moral formation tool."
+  },
+  {
+    q: "The short story Dead Stars reflects which social reality of the American period?",
+    options: ["A. Materialism in rural life","B. The violence of colonization","C. The dominance of the Church","D. The conflict between duty and desire"],
+    answer: 3,
+    explanation: "Correct Answer: D. Dead Stars by Paz Marquez Benitez portrays Alfredo's internal conflict between his duty to his fiancée Esperanza and his lingering desire for Julia."
+  },
+  {
+    q: "If May Day Eve critiques blind passion, The Small Key critiques—",
+    options: ["A. The illusion of youth","B. The search for freedom","C. The burden of social duty","D. The destructive power of jealousy"],
+    answer: 3,
+    explanation: "Correct Answer: D. The Small Key by Paz Latorena shows how Soledad's jealousy over her husband's past leads to emotional destruction."
+  },
+  {
+    q: "A literature circle connects Bonsai to the Filipino habit of keeping sentimental objects. Tiempo's metaphor teaches that ____.",
+    options: ["A. Objects represent people","B. Love must fade to mature","C. Emotions should be preserved","D. Love preserved in memory is still living"],
+    answer: 3,
+    explanation: "Correct Answer: D. In Edith Tiempo's Bonsai, the speaker trims love into small, lasting memories — suggesting that love kept in memory remains alive."
+  },
+  {
+    q: "If Mando in Mga Ibong Mandaragit fought injustice, who is his modern parallel?",
+    options: ["A. A whistleblower","B. An influencer","C. A policeman","D. A politician"],
+    answer: 0,
+    explanation: "Correct Answer: A. Like Mando who exposes social injustice at great personal risk, a whistleblower today takes a stand against wrongdoing despite danger."
+  },
+  {
+    q: "A teacher compares Florante at Laura and a contemporary telenovela where lovers are separated by injustice. What literary continuity is shown?",
+    options: ["A. The persistence of tragic love stories","B. The decline of poetic language","C. The rejection of religious morality","D. The dominance of Western form"],
+    answer: 0,
+    explanation: "Correct Answer: A. Both Florante at Laura and the telenovela feature lovers separated by injustice, showing the enduring appeal of tragic love narratives."
+  },
+  {
+    q: "What does the recurring image of \"bread\" in Bread of Salt symbolize?",
+    options: ["A. The value of simplicity","B. The boy's hunger for food","C. His longing for social belonging","D. The poverty of Filipino workers"],
+    answer: 2,
+    explanation: "Correct Answer: C. The pan de sal (bread of salt) in NVM Gonzalez's story represents the narrator's yearning to be accepted into a higher social class, embodied in his unrequited love for Aida."
+  },
+  {
+    q: "If Alfredo's fading love in Dead Stars symbolizes illusion, what does the \"star\" metaphor in modern life represent?",
+    options: ["A. Social class distinction","B. Unattainable desires","C. Constant guidance","D. Distant reality"],
+    answer: 1,
+    explanation: "Correct Answer: B. Dead stars emit light but no longer exist — they represent unattainable desires or illusions we chase, paralleling Alfredo's love for Julia."
+  },
+  {
+    q: "The use of the haiku and tanaga during the Japanese period showed",
+    options: ["A. Filipino adaptation to concise poetry","B. Acceptance of Japanese culture","C. Increase of local expression","D. Return to oral chanting"],
+    answer: 0,
+    explanation: "Correct Answer: A. Filipinos adopted the brevity of Japanese haiku and blended it with the tanaga form, showing their adaptability in expressing local themes through concise poetry."
+  },
+  {
+    q: "In Montage, Dimalanta's speaker reflects on a shift from weekend joy to Monday pressure. The poem is primarily about",
+    options: ["A. Gender inequality","B. Modern life and responsibility","C. The triumph of love over time","D. The emptiness of urban living"],
+    answer: 1,
+    explanation: "Correct Answer: B. Ophelia Alcantara Dimalanta's Montage contrasts the freedom of weekends with the weight of Monday obligations, capturing the tension of modern life and responsibility."
+  },
+  {
+    q: "The rise of plays like Dalagang Bukid reflects which Filipino value?",
+    options: ["A. Love for material wealth","B. Respect for elders","C. Supernatural faith","D. Family honor"],
+    answer: 3,
+    explanation: "Correct Answer: D. Dalagang Bukid highlights the purity and virtue of a rural girl — themes closely tied to the Filipino value of family honor and respectability."
+  },
+  {
+    q: "The title Magnificence refers to",
+    options: ["A. The wealth of a father","B. The guilt of an abuser","C. The innocence of a child","D. The strength of a mother"],
+    answer: 3,
+    explanation: "Correct Answer: D. In Estrella Alfon's Magnificence, the title refers to the magnanimous strength of the mother who fiercely protects her children from an abuser."
+  },
+  {
+    q: "The \"bread of salt\" that hardens by the end of the story symbolizes",
+    options: ["A. Innocent joy","B. Hope and perseverance","C. The sweetness of success","D. Maturity and disillusionment"],
+    answer: 3,
+    explanation: "Correct Answer: D. The hardening of the bread parallels the narrator's loss of innocence and romantic illusion at the end of the story, symbolizing maturity and disillusionment."
+  },
+  {
+    q: "The rich man's accusation in My Father Goes to Court satirizes _____",
+    options: ["A. False pride","B. Legal justice","C. Rural ignorance","D. Political corruption"],
+    answer: 0,
+    explanation: "Correct Answer: A. In Carlos Bulosan's story, the rich man sues the poor family for \"stealing\" the aroma of food — a satirical attack on the arrogance and false pride of the wealthy."
+  },
+  {
+    q: "The humor in Sa Pula, Sa Puti reflects which trait of Filipino character?",
+    options: ["A. Naive obedience","B. Passive resignation","C. Pride and arrogance","D. Optimism amid adversity"],
+    answer: 3,
+    explanation: "Correct Answer: D. The play uses humor and wordplay to show Filipinos finding lightness and laughter even in difficult circumstances — a reflection of optimism amid adversity."
+  },
+  {
+    q: "When an old Ilokano woman sings Pamulinawen, what Filipino trait is symbolized?",
+    options: ["A. Indifference","B. Blind devotion","C. Resilience in love","D. Mockery of relationships"],
+    answer: 2,
+    explanation: "Correct Answer: C. Pamulinawen is a traditional Ilokano song about unrequited love. An elder singing it symbolizes the Filipino trait of resilience in love — holding on despite pain."
+  },
+  {
+    q: "The dialogue in Sa Pula, Sa Puti reveals Filipino humor through",
+    options: ["A. Political satire","B. Romantic imagery","C. Religious symbolism","D. Irony and social realism"],
+    answer: 3,
+    explanation: "Correct Answer: D. The play's humor comes from ironic exchanges and realistic depictions of everyday Filipino life, making it a prime example of irony and social realism."
+  },
+  {
+    q: "This poem is an example of?\n\nPalay siyang matino\nNang humangi'y yumuko,\nNgunit muling tumayo,\nNagkabunga ng ginto.",
+    options: ["A. Tanka","B. Tanaga","C. Haiku","D. Choka"],
+    answer: 1,
+    explanation: "Correct Answer: B. The poem follows the tanaga structure: four lines with seven syllables each (7-7-7-7), a traditional Filipino poetic form used to express deep ideas briefly."
+  },
+  {
+    q: "Philippine literature from pre-colonial to contemporary period consistently reveals—",
+    options: ["A. The evolving Filipino identity and resilience","B. The loss of local values under foreign rule","C. The dominance of Western influence","D. The decline of oral tradition"],
+    answer: 0,
+    explanation: "Correct Answer: A. Across all periods, Philippine literature reflects the Filipino people's enduring identity and resilience in the face of colonization, war, and social change."
+  },
+  {
+    q: "If Mando in Mga Ibong Mandaragit represents resistance, then Andoy before joining the revolution symbolizes",
+    options: ["A. Blind patriotism","B. Innocent oppression","C. Corruption","D. Foreign sympathy"],
+    answer: 1,
+    explanation: "Correct Answer: B. Before his awakening, Andoy is an innocent victim of oppression — unaware of the injustice around him, making him a symbol of innocent oppression."
+  },
+  {
+    q: "Which of the following is an example of literature as social criticism?",
+    options: ["A. Magnificence","B. The Virgin","C. Bonsai","D. Dandansoy"],
+    answer: 0,
+    explanation: "Correct Answer: A. Magnificence by Estrella Alfon serves as social criticism by exposing child abuse and the failure of adults to protect children, critiquing social norms and moral blindness."
+  },
+  {
+    q: "The pasyon and senakulo reflect which major impact of Spanish colonization on literature?",
+    options: ["A. The rejection of Western ideals","B. The promotion of native language writing","C. The preservation of pre-colonial oral traditions","D. The emphasis on religious instruction through art"],
+    answer: 3,
+    explanation: "Correct Answer: D. The pasyon and senakulo were used by the Spanish as tools to teach Catholic faith — demonstrating the emphasis on religious instruction through artistic and literary forms."
+  },
+  {
+    q: "A folk song that expresses grief over death would be classified as—",
+    options: ["A. Tagay","B. Kanogan","C. Ambahan","D. Dandansoy"],
+    answer: 1,
+    explanation: "Correct Answer: B. Kanogan is a type of Filipino folk song that expresses lamentation or grief, typically sung during mourning or at the death of a loved one."
+  },
+  {
+    q: "If Florante at Laura is to \"awit,\" then Ibong Adarna is to—",
+    options: ["A. Epic","B. Korido","C. Legend","D. Allegory"],
+    answer: 1,
+    explanation: "Correct Answer: B. Florante at Laura is classified as an awit (8-syllable metrical romance), while Ibong Adarna is a korido (8-syllable metrical romance with a faster pacing)."
+  },
+  {
+    q: "Which of the following situations best reflects the function of riddles in pre-colonial Philippines?",
+    options: ["A. A priest teaching catechism through songs","B. A writer publishing a poem in a newspaper","C. A community elder chanting an epic before a ritual","D. Children challenging one another with word puzzles"],
+    answer: 3,
+    explanation: "Correct Answer: D. In pre-colonial Philippines, riddles (bugtong) were used as oral games where children sharpened their wit and language skills — best mirrored by children challenging each other with word puzzles."
+  },
+  {
+    q: "Philippine literature's evolution reveals _____.",
+    options: ["A. The unbroken thread of Filipino identity","B. The influence of colonizers","C. A build up of national pride","D. The promotion of language diversity"],
+    answer: 0,
+    explanation: "Correct Answer: A. Despite colonization and foreign influence, Philippine literature consistently reflects the persistence and continuity of Filipino identity and cultural values."
+  },
+  {
+    q: "A critic observes that America Is in the Heart and The Day the Dancers Came both explore migration. Which among the following is true about the stories?",
+    options: [
+      "A. Both depict one's love for his motherland.",
+      "B. The former shows political awakening; the latter, emotional loneliness abroad",
+      "C. Both embrace new identities while keeping their heritage.",
+      "D. The former demonstrates acceptance of fate; the latter, abundance of a newfound life."
+    ],
+    answer: 1,
+    explanation: "Correct Answer: B. Carlos Bulosan's America Is in the Heart depicts political awakening among Filipino migrants, while Bienvenido Santos' The Day the Dancers Came focuses on the emotional loneliness of Filipinos living abroad."
+  },
+  {
+    q: "In The Visitation of the Gods, the \"visit\" serves as a metaphor for _____.",
+    options: ["A. The sincerity of teachers","B. The illusion of progress","C. The renewal of moral order","D. The loyalty of public servants"],
+    answer: 1,
+    explanation: "Correct Answer: B. The school inspection in Gregorio Brillantes' story reveals the gap between appearance and reality in education, making the \"visit\" a metaphor for the illusion of progress."
+  },
+  {
+    q: "What is a characteristic theme in the Contemporary Period of Philippine literature?",
+    options: ["A. Self-identity","B. Religious devotion","C. Colonial resistance","D. Modernization and progress"],
+    answer: 0,
+    explanation: "Correct Answer: A. Contemporary Philippine literature frequently grapples with questions of self-identity — who Filipinos are in the context of globalization, diaspora, and post-colonial history."
+  },
+  {
+    q: "The epic Biag ni Lam-ang shows early Filipinos' admiration for heroism. Which modern trait best parallels this cultural value?",
+    options: ["A. Reverence for supernatural powers","B. Respect for bravery and loyalty","C. Value of community leaders","D. Submission to authority"],
+    answer: 1,
+    explanation: "Correct Answer: B. Lam-ang's heroism is admired for his bravery and loyalty to his family and community. Today, this parallels the Filipino value of respecting those who show bravery and loyalty."
+  },
+  {
+    q: "Lupang Tinubuan by Narciso Reyes reminds overseas workers today that ____.",
+    options: ["A. Family bonds fade with time","B. Returning home renews identity","C. Leaving is a pathway to success","D. Change is dangerous but necessary"],
+    answer: 1,
+    explanation: "Correct Answer: B. The poem Lupang Tinubuan (Native Land) expresses deep love for one's homeland, reminding OFWs that returning to their roots is a way to renew and reconnect with their true identity."
+  },
+  {
+    q: "A literature teacher asks: \"If you were Soledad in The Small Key, would you open the trunk?\" This question primarily tests students' ability to ____.",
+    options: ["A. Recall facts","B. Identify symbols","C. Summarize the plot","D. Apply moral reasoning"],
+    answer: 3,
+    explanation: "Correct Answer: D. The question invites students to put themselves in Soledad's shoes and weigh the moral consequences of jealousy — testing their capacity for moral reasoning and ethical judgment."
+  },
+  {
+    q: "The nostalgia in The Day the Dancers Came expresses ____.",
+    options: ["A. The emptiness of exile","B. The joy of returning home","C. The pride of success abroad","D. The ignorance of immigrants"],
+    answer: 0,
+    explanation: "Correct Answer: A. Bienvenido Santos' story depicts Fil's longing for home and cultural connection while living abroad, expressing the emptiness and isolation of life in exile."
+  },
+  {
+    q: "Which Filipino writer wrote about the Spanish colonial period?",
+    options: ["A. Jose Garcia Villa","B. Nick Joaquin","C. Zoilo Galang","D. Paz Marquez Benitez"],
+    answer: 1,
+    explanation: "Correct Answer: B. Nick Joaquin is known for writing stories set during the Spanish colonial era, such as The Woman Who Had Two Navels and May Day Eve, richly capturing that historical period."
+  },
+  {
+    q: "A modern filmmaker retells Ibong Adarna as a story about a youth learning discipline and sacrifice before achieving success. Which universal theme remains central?",
+    options: ["A. Justice through power","B. Purification through trials","C. Rebellion against parents","D. The burden of wealth"],
+    answer: 1,
+    explanation: "Correct Answer: B. The core of Ibong Adarna is the hero's journey through hardships that purify and test him — the universal theme of purification through trials before attaining reward."
+  },
+  {
+    q: "The transition from oral to written literature in the Philippines began mainly during what period in Philippine literature?",
+    options: ["A. The pre-colonial era","B. The Spanish period","C. The American period","D. The Japanese period"],
+    answer: 1,
+    explanation: "Correct Answer: B. The Spanish period introduced the printing press and religious writings, marking the shift from the oral traditions of pre-colonial Filipinos to a written literary culture."
+  },
+  {
+    q: "The story Uhaw ang Tigang na Lupa metaphorically equates the \"parched earth\" with",
+    options: ["A. Romantic desire","B. Lack of affection / Emotional emptiness","C. Fertility of nature","D. Loss of homeland"],
+    answer: 1,
+    explanation: "Correct Answer: B. The dry, thirsty earth in Liwayway Arceo's story serves as a metaphor for emotional barrenness — a soul or relationship starved of love and affection."
+  },
+  {
+    q: "In Without Seeing the Dawn, Carding's tragedy serves as a warning about _____.",
+    options: ["A. The fall of monarchy","B. The beauty of loyalty","C. The loss of innocence","D. The rise of technology"],
+    answer: 2,
+    explanation: "Correct Answer: C. Carding's tragic fate in Stevan Javellana's novel illustrates how war and violence strip away innocence — serving as a warning about the loss of innocence in times of conflict."
+  },
+  {
+    q: "How is pasyon and senakulo different?",
+    options: [
+      "A. The pasyon includes the death of Christ while the senakulo is the resurrection.",
+      "B. The pasyon retells the life of Christ while the senakulo tells of his death",
+      "C. The pasyon is a poem while the senakulo is a dramatization",
+      "D. Both portray the passion and death of Christ"
+    ],
+    answer: 2,
+    explanation: "Correct Answer: C. The pasyon is a narrative poem (chanted or sung) recounting the life and passion of Christ, while the senakulo is a dramatic stage presentation of the same events."
+  },
+  {
+    q: "Which author wrote the play \"Sa Pula, Sa Puti\"?",
+    options: ["A. Jose Ma. Hernandez","B. Francisco Soc Rodrigo","C. Narciso Reyes","D. Liwayway Arceo"],
+    answer: 1,
+    explanation: "Correct Answer: B. Sa Pula, Sa Puti was written by Francisco Soc Rodrigo, a renowned Filipino playwright known for his comedic and satirical works in Filipino theater."
+  }
+];
+
+// ─── Audio Context ─────────────────────────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playCorrect() {
+  const ctx = getAudioCtx();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(523, t);
+  osc.frequency.setValueAtTime(659, t + 0.1);
+  osc.frequency.setValueAtTime(784, t + 0.2);
+  gain.gain.setValueAtTime(0.3, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+  osc.start(t); osc.stop(t + 0.6);
+}
+
+function playWrong() {
+  const ctx = getAudioCtx();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(300, t);
+  osc.frequency.setValueAtTime(200, t + 0.15);
+  osc.frequency.setValueAtTime(150, t + 0.3);
+  gain.gain.setValueAtTime(0.25, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+  osc.start(t); osc.stop(t + 0.5);
+}
+
+// ─── State ─────────────────────────────────────────────────────────────────────
+let answered = 0, correct = 0, wrong = 0;
+
+function updateScore() {
+  document.getElementById('answered-count').textContent = answered;
+  document.getElementById('correct-count').textContent  = correct;
+  document.getElementById('wrong-count').textContent    = wrong;
+  const pct = answered === 0 ? 0 : Math.round((correct / answered) * 100);
+  document.getElementById('score-pct').textContent = pct + '%';
+}
+
+// ─── Build Quiz ────────────────────────────────────────────────────────────────
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  answered = 0; correct = 0; wrong = 0;
+  updateScore();
+
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'q' + qi;
+
+    const qText = document.createElement('div');
+    qText.className = 'question-text';
+    qText.innerHTML = `<span class="question-num">${qi + 1}</span>${q.q.replace(/\n/g, '<br>')}`;
+    card.appendChild(qText);
+
+    const hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.textContent = '💡 Double-click an option to answer';
+    card.appendChild(hint);
+
+    const grid = document.createElement('div');
+    grid.className = 'options-grid';
+
+    q.options.forEach((opt, oi) => {
+      const btn = document.createElement('div');
+      btn.className = 'option';
+      btn.textContent = opt;
+      btn.dataset.qi = qi;
+      btn.dataset.oi = oi;
+
+      btn.addEventListener('dblclick', function () {
+        const allOpts = card.querySelectorAll('.option');
+        if (allOpts[0].classList.contains('disabled')) return;
+
+        // lock all options
+        allOpts.forEach(o => o.classList.add('disabled'));
+        answered++;
+
+        if (oi === q.answer) {
+          btn.classList.add('correct', 'pulse');
+          correct++;
+          playCorrect();
+        } else {
+          btn.classList.add('wrong', 'shake');
+          allOpts[q.answer].classList.add('correct');
+          wrong++;
+          playWrong();
+        }
+
+        const expl = card.querySelector('.explanation');
+        expl.style.display = 'block';
+        updateScore();
+      });
+
+      grid.appendChild(btn);
+    });
+
+    card.appendChild(grid);
+
+    const expl = document.createElement('div');
+    expl.className = 'explanation';
+    expl.innerHTML = '📖 ' + q.explanation;
+    card.appendChild(expl);
+
+    container.appendChild(card);
+  });
+}
+
+function resetQuiz() {
+  if (confirm('Reset all answers and start over?')) buildQuiz();
+}
+
+// Init
+buildQuiz();
+</script>
+</body>
+</html>
